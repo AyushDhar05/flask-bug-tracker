@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Tracker</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .btn { padding: 5px 10px; text-decoration: none; background: #007bff; color: white; border-radius: 3px; }
+        .btn-danger { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>Bug Tracker</h1>
+    <a href="{{ url_for('create_bug') }}" class="btn">Report New Bug</a>
+    <br><br>
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Reported On</th>
+                <th>Completed On</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bug in bugs %}
+            <tr>
+                <td>{{ bug.title }}</td>
+                <td>
+                    <form action="{{ url_for('update_status', id=bug.id) }}" method="POST" style="margin: 0;">
+                        <select name="status" onchange="this.form.submit()">
+                            <option value="To Do" {% if bug.status == 'To Do' %}selected{% endif %}>To Do</option>
+                            <option value="In Progress" {% if bug.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Done" {% if bug.status == 'Done' %}selected{% endif %}>Done</option>
+                            <option value="Not Needed" {% if bug.status == 'Not Needed' %}selected{% endif %}>Not Needed</option>
+                        </select>
+                    </form>
+                </td>
+                <td>{{ bug.report_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ bug.completion_date.strftime('%Y-%m-%d %H:%M') if bug.completion_date else '-' }}</td>
+                <td>
+                    <a href="{{ url_for('update_bug', id=bug.id) }}" class="btn">Edit</a>
+                    <form action="{{ url_for('delete_bug', id=bug.id) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
